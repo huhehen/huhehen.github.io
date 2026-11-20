@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>黄仁勋辞职事件 · 全链路深挖报告</title>
+<script src="https://d3js.org/d3.v7.min.js"></script>
+<style>
+  :root {
+    --bg: #1e1e2e;
+    --surface: #2a2a3e;
+    --card: #313146;
+    --border: #44445a;
+    --accent: #7c6aef;
+    --accent2: #4a9eff;
+    --accent3: #ef6a6a;
+    --accent4: #6ae1a0;
+    --accent5: #ffd166;
+    --text: #e0e0f0;
+    --text-dim: #a0a0b8;
+    --mono: 'SF Mono', 'Fira Code', 'Cascadia Code', monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Microsoft YaHei', sans-serif;
+    line-height: 1.75;
+  }
+
+  /* ── 布局 ── */
+  .container { max-width: 1280px; margin: 0 auto; padding: 0 24px 80px; }
+
+  /* ── 头部 ── */
+  .hero {
+    text-align: center;
+    padding: 60px 0 30px;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 40px;
+  }
+  .hero h1 {
+    font-size: clamp(1.8rem, 4vw, 2.8rem);
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 12px;
+  }
+  .hero .subtitle { color: var(--text-dim); font-size: 1rem; }
+  .hero .meta {
+    display: flex; gap: 12px; flex-wrap: wrap; justify-content: center;
+    margin-top: 20px;
+  }
+  .meta-badge {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 14px;
+    font-size: 0.85rem;
+    color: var(--text-dim);
+  }
+
+  /* ── 章节 ── */
+  section {
+    margin-bottom: 48px;
+    scroll-margin-top: 20px;
+  }
+  h2 {
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--accent2);
+    margin-bottom: 20px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid var(--accent2);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  h2 .icon { font-size: 1.3rem; }
+
+  /* ── 时间线 ── */
+  .timeline {
+    position: relative;
+    padding-left: 32px;
+  }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 10px; top: 0; bottom: 0;
+    width: 2px;
+    background: var(--accent);
+  }
+  .tl-item {
+    position: relative;
+    margin-bottom: 20px;
+    padding: 14px 18px;
+    background: var(--surface);
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    transition: border-color 0.2s;
+  }
+  .tl-item:hover { border-color: var(--accent); }
+  .tl-item::before {
+    content: '';
+    position: absolute;
+    left: -27px; top: 20px;
+    width: 12px; height: 12px;
+    background: var(--accent);
+    border-radius: 50%;
+    border: 3px solid var(--bg);
+  }
+  .tl-date {
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    color: var(--accent5);
+    font-weight: 600;
+    margin-bottom: 4px;
+  }
+  .tl-title { font-weight: 600; font-size: 1.05rem; margin-bottom: 6px; }
+  .tl-desc { color: var(--text-dim); font-size: 0.92rem; }
+
+  /* ── 卡片网格 ── */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+    gap: 18px;
+  }
+  .info-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .info-card:hover {
+    border-color: var(--accent);
+    transform: translateY(-2px);
+  }
+  .card-tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 2px 8px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+  }
+  .card-title { font-weight: 700; font-size: 1.05rem; margin-bottom: 8px; }
+  .card-body { color: var(--text-dim); font-size: 0.9rem; }
+  .card-body ul { list-style: none; padding: 0; }
+  .card-body li { padding: 3px 0; padding-left: 16px; position: relative; }
+  .card-body li::before { content: '→'; position: absolute; left: 0; color: var(--accent); }
+
+  /* ── 关系图 ── */
+  #graph-section .graph-wrapper {
+    background: #141420;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+    height: 600px;
+  }
+  #graph-svg { width: 100%; height: 100%; display: block; }
+  .graph-toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 14px 18px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .graph-toolbar label {
+    font-size: 0.85rem;
+    color: var(--text-dim);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .graph-toolbar input[type="text"] {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text);
+    padding: 6px 12px;
+    font-size: 0.85rem;
+    width: 200px;
+  }
+  .graph-toolbar input[type="checkbox"] { accent-color: var(--accent); }
+  .graph-legend {
+    display: flex; flex-wrap: wrap; gap: 16px;
+    padding: 12px 18px;
+    background: var(--card);
+    border-top: 1px solid var(--border);
+    font-size: 0.8rem;
+    color: var(--text-dim);
+  }
+  .legend-item { display: flex; align-items: center; gap: 6px; }
+  .legend-dot { width: 10px; height: 10px; border-radius: 50%; }
+
+  /* ── 表格 ── */
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+    background: var(--surface);
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  th {
+    background: var(--card);
+    color: var(--accent5);
+    font-weight: 600;
+    padding: 12px 16px;
+    text-align: left;
+    border-bottom: 2px solid var(--border);
+  }
+  td {
+    padding: 10px 16px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+
+  /* ── 关键数据块 ── */
+  .stat-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 14px;
+    margin-bottom: 24px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+    text-align: center;
+  }
+  .stat-value {
+    font-size: 2rem;
+    font-weight: 700;
+    font-family: var(--mono);
+  }
+  .stat-label { color: var(--text-dim); font-size: 0.82rem; margin-top: 4px; }
+
+  /* ── 人物卡 ── */
+  .person-profile {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    gap: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+  }
+  .person-left { text-align: center; }
+  .person-avatar {
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: var(--card);
+    border: 2px solid var(--accent);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    margin-bottom: 12px;
+  }
+  .person-name { font-weight: 700; font-size: 1.15rem; }
+  .person-sub { color: var(--text-dim); font-size: 0.85rem; }
+  .person-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 14px;
+    justify-content: center;
+  }
+  .fact-badge {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.8rem;
+  }
+
+  /* ── 引用 ── */
+  .quote-box {
+    background: var(--surface);
+    border-left: 3px solid var(--accent5);
+    padding: 14px 18px;
+    border-radius: 8px;
+    margin: 14px 0;
+    font-style: italic;
+    color: var(--text-dim);
+  }
+  .quote-source { font-style: normal; font-size: 0.82rem; color: var(--accent); margin-top: 6px; }
+
+  /* ── 来源 ── */
+  .sources {
+    background: var(--surface);
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid var(--border);
+  }
+  .sources h3 { font-size: 1rem; margin-bottom: 12px; color: var(--accent5); }
+  .sources ol { padding-left: 20px; }
+  .sources li { margin-bottom: 6px; font-size: 0.88rem; color: var(--text-dim); }
+  .sources a { color: var(--accent2); text-decoration: none; }
+  .sources a:hover { text-decoration: underline; }
+
+  /* ── 标签 ── */
+  .tag {
+    display: inline-block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 4px;
+    letter-spacing: 0.03em;
+  }
+  .tag-person { background: rgba(124,106,239,0.2); color: #a89dff; }
+  .tag-company { background: rgba(74,158,255,0.2); color: #7cbaff; }
+  .tag-event { background: rgba(239,106,106,0.2); color: #ef8a8a; }
+  .tag-law { background: rgba(106,225,160,0.2); color: #8aebb8; }
+  .tag-politics { background: rgba(255,209,102,0.2); color: #ffd166; }
+  .tag-market { background: rgba(255,167,38,0.2); color: #ffb56b; }
+  .tag-intel { background: rgba(200,120,255,0.2); color: #c88dff; }
+
+  /* ── 响应式 ── */
+  @media (max-width: 768px) {
+    .person-profile { grid-template-columns: 1fr; }
+    .person-left { text-align: left; }
+    #graph-section .graph-wrapper { height: 420px; }
+  }
+
+  .section-anchor {
+    position: relative;
+  }
+  .section-anchor::before {
+    content: '';
+    position: absolute;
+    top: -60px;
+    left: 0;
+  }
+
+  .toc {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px 28px;
+    margin-bottom: 48px;
+  }
+  .toc h3 { color: var(--accent5); margin-bottom: 12px; font-size: 1.1rem; }
+  .toc ol { padding-left: 20px; }
+  .toc li { margin-bottom: 4px; }
+  .toc a { color: var(--accent2); text-decoration: none; font-size: 0.92rem; }
+  .toc a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+<!-- ═══════════ 头部 ═══════════ -->
+<header class="hero">
+  <h1>黄仁勋辞职事件 · 全链路深挖报告</h1>
+  <p class="subtitle">从婚外情丑闻到地缘政治围剿：三线并发的围剿局拆解</p>
+  <div class="meta">
+    <div class="meta-badge">📅 事件时间：2026.11.6 – 11.17（持续更新）</div>
+    <div class="meta-badge">📊 市值影响：−5500 亿美元（5日）</div>
+    <div class="meta-badge">🏛️ 国会作证：12/1 众院委员会</div>
+    <div class="meta-badge">💹 Q3 FY27 营收 $115.8B（超预期 · 11/17）</div>
+    <div class="meta-badge">⚠️ 状态：董事会明确不恢复黄仁勋 CEO · 正式 CEO 遴选中</div>
+  </div>
+</header>
+
+<!-- ═══════════ 目录 ═══════════ -->
+<nav class="toc">
+  <h3>📋 目录</h3>
+  <ol>
+    <li><a href="#graph">关系图谱</a></li>
+    <li><a href="#timeline">事件时间线（完整）</a></li>
+    <li><a href="#key-stats">关键数据</a></li>
+    <li><a href="#alice">Alice Huang 完整人物档案</a></li>
+    <li><a href="#megafund">Megaspeed 资金链</a></li>
+    <li><a href="#supermicro">超微电脑案</a></li>
+    <li><a href="#rasa">RASA 法案（远程访问安全法）</a></li>
+    <li><a href="#congress">国会 &amp; 政治战线</a></li>
+    <li><a href="#lawsuit">集体诉讼</a></li>
+    <li><a href="#succession">接班人候选</a></li>
+    <li><a href="#post">辞职后一周（11/13–11/17）</a></li>
+    <li><a href="#china">中国 AI 企业抢算力</a></li>
+    <li><a href="#reactions">各方立场速览</a></li>
+    <li><a href="#next">接下来要看什么</a></li>
+    <li><a href="#sources">来源</a></li>
+  </ol>
+</nav>
+
+<!-- ═══════════ 关系图谱 ═══════════ -->
+<section id="graph-section">
+  <h2><span class="icon">🕸️</span>关系图谱</h2>
+  <div class="graph-wrapper">
+    <div class="graph-toolbar">
+      <label>
+        <input type="text" id="graph-search" placeholder="搜索节点（如：Megaspeed、Rene Haas）">
+      </label>
+      <label>
+        <input type="checkbox" id="show-persons" checked> 人物
+      </label>
+      <label>
+        <input type="checkbox" id="show-companies" checked> 公司/机构
+      </label>
+      <label>
+        <input type="checkbox" id="show-events" checked> 事件
+      </label>
+      <label>
+        <input type="checkbox" id="show-law" checked> 法案/法律
+      </label>
+      <label>
+        <input type="checkbox" id="show-politics" checked> 政治人物
+      </label>
+    </div>
+    <svg id="graph-svg"></svg>
+    <div class="graph-legend">
+      <div class="legend-item"><div class="legend-dot" style="background:#7c6aef"></div>人物</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#4a9eff"></div>公司/机构</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ef6a6a"></div>事件</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#6ae1a0"></div>法案/法律</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#ffd166"></div>政治人物</div>
+      <div class="legend-item"><div class="legend-dot" style="background:#c88dff"></div>情报/执法</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 时间线 ═══════════ -->
+<section id="timeline">
+  <h2><span class="icon">📅</span>事件时间线（完整）</h2>
+  <div class="timeline">
+
+    <div class="tl-item">
+      <div class="tl-date">2026.11.6（周五）</div>
+      <div class="tl-title">黄仁勋公开承认婚外情</div>
+      <div class="tl-desc">
+        Axios 率先报道：黄仁勋向英伟达董事会承认与 Alice Huang（黄乐）存在亲密关系。
+        媒体称之为"sexpionage（性间谍）丑闻"。黄仁勋同周承认对妻子"不忠"。
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-date">2026.11.9（周日）</div>
+      <div class="tl-title">英伟达股价下跌 4.3% · 集体诉讼同日提起</div>
+      <div class="tl-desc">
+        美股收盘后 5 分钟，律师 Rosen Law 提起 Kistenmacher v. NVIDIA 集体诉讼（联邦法院 San José）。
+        英伟达同日股价下跌 4.3%，市值蒸发约 1900 亿美元。
+        英伟达董事会宣布启动独立调查，确认 CEO 是否"成为外国情报行动的目标"。
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-date">2026.11.9（周日）</div>
+      <div class="tl-title">特朗普表态 · 马斯克声援</div>
+      <div class="tl-desc">
+        特朗普公开称黄仁勋"是个好人，会没事的"；马斯克发文称"雇佣他是荣幸"。
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-date">2026.11.10（周一）</div>
+      <div class="tl-title">第二段婚外情曝光 · 盘后股价暴跌 8%</div>
+      <div class="tl-desc">
+        美媒披露黄仁勋与英伟达内部直接向其汇报的高管 Kimberly Powell 有婚外情。
+        上下属婚外情属零容忍合规违规（类比 2018 年英特尔 CEO 科再奇辞职案、2019 年麦当劳 CEO 案）。
+        英伟达盘后暴跌 8%，市场反应强烈。
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-date">2026.11.11（周二）</div>
+      <div class="tl-title">国会情报简报 · 黄仁勋被质疑"不确定是否间谍"</div>
+      <div class="tl-desc">
+        众议院情报委员会主席候选人 Jim Himes 参加机密简报后表示：
+        他直接问 FBI 局长 Jay Clayton 和 CIA 局长 John Ratcliffe 反间谍调查是否已启动，
+        "他们不知道"——说明 FBI 尚未正式立案，局势仍存变数。
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-date">2026.11.11（周二）</div>
+      <div class="tl-title">台湾禁止 Alice Huang 入境</div>
+      <div class="tl-desc">
+        台湾政府以与黄仁勋婚外情事件相关为由，撤销 Alice Huang 的入境许可，
+        禁止其再次入境。DIGITIMES 报道："中国间谍指控升温之际，台湾撤销黄乐入境许可。"
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-date">2026.11.12（周三）· 美东时间</div>
+      <div class="tl-title">黄仁勋正式辞职 · 英伟达官方公告</div>
+      <div class="tl-desc">
+        <strong>核心公告：</strong>
+        黄仁勋辞去总裁、CEO 及董事三职，即日生效。<br>
+        <strong>人事安排：</strong>
+        ① CFO Colette Kress 出任临时 CEO，继续兼任 CFO；
+        ② Harvey C. Jones 出任英伟达史上首位董事长（1993 年创立时即加入董事会）；
+        ③ 董事会启动正式 CEO 遴选，考虑内外部候选人，无时间表。<br>
+        <strong>声明口径：</strong>
+        "没有理由相信国家安全受到损害，或英伟达的机密遭到泄露"；承诺独立调查审视所有可获取资料。<br>
+        <strong>官方未说明辞职直接原因。</strong>
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-date">2026.11.12（周三）· 美东收盘</div>
+      <div class="tl-title">NVDA 收跌 10%+ · 股价回落至 2025 年 6 月水平</div>
+      <div class="tl-desc">
+        NVDA 收盘 $156（前日 $173.73），盘前已跌超 10%。
+        这是英伟达 27 年上市以来最大五日跌幅。
+        市值较峰值下跌 31%，标普 500 权重约 7%，直接拖累美国退休账户。
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-date">2026.11.12（周三）</div>
+      <div class="tl-title">中国外交部回应 · 参议员要求保留出口文件</div>
+      <div class="tl-desc">
+        毛宁在记者会上表示："美方应当停止编造所谓的间谍叙事，为实施科技封锁寻找借口。"
+        同时确认中美元首仍将在 APEC 深圳峰会期间会晤。<br>
+        参议员 Warren 和 Coons 致函商务部长、国务卿和白宫幕僚长，
+        要求保留英伟达对华芯片出口的所有文件，并就国家安全风险向国会作简报。
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-date">2026.11.13（周四）</div>
+      <div class="tl-title">A 股"英伟达产业链"重挫 · 国产芯片股大涨</div>
+      <div class="tl-desc">
+        冲击蔓延至中国资本市场：A 股三大指数全线调整，创业板指下挫逾 3%，
+        天孚通信、胜宏科技等光模块/供应链龙头重挫。
+        资金转向"科技自主"：寒武纪两日累计大涨（12 日 +8.11%、13 日早盘再 +5%），摩尔线程、沐曦等国产 GPU 涨超 8%。
+        股民把这场毫无征兆的暴跌戏称为"黑天鹅"。
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-date">2026.11.16 – 11.17</div>
+      <div class="tl-title">黄仁勋"回归游说"声势升温 · 华尔街泼冷水</div>
+      <div class="tl-desc">
+        有影响力的硅谷高管（马斯克、Uber 的 Travis Kalanick、YC 的 Garry Tan 等）集结为黄仁勋"造势"，
+        网上请愿书签名超 <strong>15 万</strong>，媒体称其盟友搭建"作战室（war room）"游说董事会。
+        Sam Altman 表态"英雄有瑕疵"、行业没事；11/18 其最新露面是出现在白宫与特朗普合影（NYT 报道）。
+        但英伟达最铁的华尔街粉丝也公开说"他回去当 CEO 是荒谬的"；
+        11/17 财报电话会上，董事会主席 Harvey Jones 明确：董事会<strong>无意恢复</strong>黄仁勋的 CEO 职务。
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-date">2026.11.17（周二）· 实际发生</div>
+      <div class="tl-title">英伟达 Q3 FY2027 财报：营收 $115.8B 超预期（Kress 主持）</div>
+      <div class="tl-desc">
+        <strong>业绩</strong>：营收 $115.8B（同比 +103%，LSEG 预期 $109.1B）；EPS $2.47（超指引）；
+        数据中心 $107.6B / 边缘计算 $8.2B；Vera Rubin 首季贡献约 $20B（8 月才量产发货）。
+        <strong>指引</strong>：Q4 指引 $130B ±3%；FY2028 营收增速预期从 70% 上调至约 75%。
+        <strong>人事</strong>：已聘 <strong>Heidrick &amp; Struggles</strong> 主导正式 CEO 遴选；
+        董事会主席 Harvey Jones："董事会一致接受辞职，<strong>无意恢复黄仁勋 CEO 职务</strong>。"<br>
+        亚洲芯片股两连跌（Kospi 创半年新低），但财报本身"比任何季度都强"（分析师 Sachdev）。
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-date">2026.11.17（周二）· 同日</div>
+      <div class="tl-title">英伟达设"国家安全与出口管制监督委员会" · 美财政部施压</div>
+      <div class="tl-desc">
+        董事会正式设立 <strong>National Security &amp; Export Control Oversight Committee</strong>，
+        专责监督 AI 芯片出口合规（黄仁勋离任后的制度补课）。
+        美国财政部长表示希望"尽快"从英伟达得到关于 Megaspeed 案的回应
+        （美方怀疑其协助中国企业经东南亚数据中心规避出口管制、远程获取受限芯片）。
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-date">2026.11.18（周二）· 预告</div>
+      <div class="tl-title">国会闭门听证（黄仁勋须出席）→ 后改为 12/1 出席众院委员会</div>
+      <div class="tl-desc">
+        两党鹰派议员追问交易细节、游说动机；若黄仁勋拒绝自愿出席，可能收到传票（参议院工作人员向 BBC 证实）。
+        <strong>后续</strong>（11/17 披露）：黄仁勋将于 <strong>12 月 1 日</strong>在众议院各委员会作证，
+        英伟达总法律顾问 Tim Teter 次日（12/2）陪同出席。
+      </div>
+    </div>
+
+    <div class="tl-item">
+      <div class="tl-date">2026.12.1（周二）· 预告</div>
+      <div class="tl-title">黄仁勋出席众议院委员会作证 · Teter 12/2 陪同</div>
+      <div class="tl-desc">
+        众议院相关委员会将质询黄仁勋与 Alice Huang 的关系、芯片出口与"间谍"指控；
+        英伟达总法律顾问 Tim Teter 于 12/2 出席作证。焦点：Megaspeed 是否协助转运受限芯片。
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- ═══════════ 关键数据 ═══════════ -->
+<section id="key-stats">
+  <h2><span class="icon">📊</span>关键数据</h2>
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--accent3)">−5500亿</div>
+      <div class="stat-label">5 天内市值蒸发（美元）</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--accent5)">$156</div>
+      <div class="stat-label">NVDA 11/12 收盘价（盘中最低 $148.80）</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--accent4)">$115.8B</div>
+      <div class="stat-label">Q3 FY27 营收（+103% · 11/17 财报超预期）</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--accent2)">3.61%</div>
+      <div class="stat-label">黄仁勋英伟达持股比例（第4大股东）</div>
+    </div>
+  </div>
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--accent3)">40 年</div>
+      <div class="stat-label">黄仁勋婚龄（Lori Huang）</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--accent5)">~1977</div>
+      <div class="stat-label">Alice Huang 出生年份（湘潭）</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--accent4)">$2.5B</div>
+      <div class="stat-label">超微电脑案涉案服务器金额</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-value" style="color:var(--accent2)">369:22</div>
+      <div class="stat-label">RASA 法案众议院表决票数（2026.1）</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ Alice Huang ═══════════ -->
+<section id="alice">
+  <h2><span class="icon">🔍</span>Alice Huang（黄乐）完整人物档案</h2>
+  <div class="person-profile">
+    <div class="person-left">
+      <div class="person-avatar">👩‍💼</div>
+      <div class="person-name">黄乐 / Alice Huang</div>
+      <div class="person-sub">Megaspeed 前高管<br>被指为中国国安部招募间谍<br>（中方否认）</div>
+      <div class="person-facts">
+        <div class="fact-badge">湖南湘潭人</div>
+        <div class="fact-badge">~1977 年生</div>
+        <div class="fact-badge">港浸会 媒体</div>
+        <div class="fact-badge">曾 CCTV 记者</div>
+        <div class="fact-badge">HSBC 经历</div>
+        <div class="fact-badge">Megaspeed 控股</div>
+      </div>
+    </div>
+    <div>
+      <h3 style="margin-bottom:12px; color:var(--accent5);">早期经历</h3>
+      <div class="card-body" style="margin-bottom:16px;">
+        <ul>
+          <li><strong>湖南湘潭</strong>出生，约 1993 年就读湘潭雨湖区江南中学（推算 ~1977 年生）</li>
+          <li>赴<strong>香港</strong>，入读<strong>香港浸会大学</strong>媒体学系</li>
+          <li>毕业后至<strong>央视（CCTV）</strong>和<strong>湖南卫视</strong>担任电视记者</li>
+          <li>后涉足游戏行业</li>
+          <li>2015 年加入<strong>Hexi Capital（合芯资本）</strong>——由 Kang Wei（中国最年轻对冲基金经理）创立，涉及游戏/科技/数据中心</li>
+          <li>Kang 与 Hexi 自 2018 年起被<strong>证监会（CSRC）</strong>多次罚款数百万美元</li>
+          <li>2016 年加入<strong>汇丰银行（香港）</strong></li>
+          <li>后进入<strong>中信证券</strong>信用交易部门</li>
+        </ul>
+      </div>
+
+      <h3 style="margin-bottom:12px; color:var(--accent5);">科技 &amp; 投资阶段（2020–2025）</h3>
+      <div class="card-body" style="margin-bottom:16px;">
+        <ul>
+          <li><strong>2020</strong>：与 Kang Wei 作为合伙人，共同帮助<strong>腾讯</strong>在上海建设并运营 AI 算力中心</li>
+          <li><strong>2023.3</strong>：参与投资者集团收购新加坡科技巨头 <strong>Megaspeed International</strong>，成为控股方</li>
+          <li><strong>2023.11</strong>：名义上离开 Megaspeed，股份出售给 Tan Yong Pong；但 Culper Research 调查称她 <strong>2026 年 5 月仍在实际掌控</strong></li>
+          <li><strong>2024 夏</strong>：Megaspeed 与英伟达达成战略合作，计划采购 <strong>$20 亿</strong>英伟达芯片；美国商务部同期调查 Megaspeed 是否规避出口管制（怀疑黄乐飞往<strong>台湾</strong>重新封装芯片后走私至中国）</li>
+          <li><strong>2025</strong>：《纽约时报》首次刊出黄仁勋与 Alice Huang 合影；同年新加坡政府以涉嫌违反海关法对其进行调查，期间禁止其离境；调查结束未起诉，黄乐随后移居<strong>上海</strong>，不再返回新加坡</li>
+        </ul>
+      </div>
+
+      <h3 style="margin-bottom:12px; color:var(--accent5);">间谍疑云 &amp; 争议</h3>
+      <div class="card-body">
+        <ul>
+          <li>被<strong>美国情报界</strong>认为与中国国安部（MSS）有关联（中国官方否认）</li>
+          <li>与<strong>腾讯、阿里巴巴</strong>等多家中国科技头部企业有业务往来和投资关系</li>
+          <li>阿里巴巴子公司 Apex Enterprise Solutions 曾向 Megaspeed 关联的马来西亚公司 <strong>Speedmatrix</strong> 提供融资</li>
+          <li>美司法部（AG Todd Blanche）11/12 表示：<strong>尚未就 Alice Huang 是否为中国间谍得出结论</strong></li>
+          <li><strong>台湾</strong> 11/11 撤销其入境许可，禁止再次入境</li>
+          <li>其 LinkedIn 头像被大量 AI 合成照片冒用，多家媒体误将 AI 图当本人照（India Today 专文澄清）</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="quote-box" style="margin-top:20px;">
+    "美国情报界将黄仁勋与一名疑似中国情报人员的关系视为重大国家安全风险。黄仁勋承认与 Alice Huang 有亲密关系后，英伟达董事会随即启动独立调查，确认 CEO 是否成为外国情报行动的目标。"
+    <div class="quote-source">— Bloomberg / 纽约时报 2026.11.9</div>
+  </div>
+</section>
+
+<!-- ═══════════ Megaspeed 资金链 ═══════════ -->
+<section id="megafund">
+  <h2><span class="icon">💰</span>Megaspeed 芯片转运资金链</h2>
+  <p style="color:var(--text-dim); margin-bottom:20px;">根据 Instagram 技术解说视频及路透社报道，芯片从中国获取的"合法化"路径如下：</p>
+  <table>
+    <thead>
+      <tr><th>环节</th><th>实体</th><th>说明</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>1. 芯片源头</td>
+        <td><strong>NVIDIA</strong></td>
+        <td>2024 年前直接向<strong>浪潮集团（Inspur）</strong>出售最先进 AI 芯片；Inspur 列入实体清单后，英伟达改售"刚好低于限制线"的芯片</td>
+      </tr>
+      <tr>
+        <td>2. 转运枢纽</td>
+        <td><strong>Averys</strong>（Inspur 美国公司更名）</td>
+        <td>浪潮被实体清单制裁后，其美国子公司改名 Averys 继续采购</td>
+      </tr>
+      <tr>
+        <td>3. 中间商</td>
+        <td><strong>Megaspeed International</strong>（新加坡）</td>
+        <td>2023 年获 <strong>$30 亿</strong>来源不明资金；Alice Huang 为控股人（实际掌控）；东南亚最大英伟达芯片买家</td>
+      </tr>
+      <tr>
+        <td>4. 马来西亚分支</td>
+        <td><strong>Speedmatrix</strong></td>
+        <td>Megaspeed 服务器转至马来西亚分支 Speedmatrix；获阿里巴巴子公司 Apex Enterprise Solutions 融资</td>
+      </tr>
+      <tr>
+        <td>5. 算力客户</td>
+        <td><strong>Apex（阿里巴巴）</strong></td>
+        <td>Speedmatrix 向 Apex 提供算力租赁，阿里巴巴借此远程使用受限英伟达芯片</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="quote-box" style="margin-top:16px;">
+    "Megaspeed 否认非法向中国转移芯片。"
+    <div class="quote-source">— Megaspeed 官方声明（路透社引述）</div>
+  </div>
+</section>
+
+<!-- ═══════════ 超微电脑 ═══════════ -->
+<section id="supermicro">
+  <h2><span class="icon">🚢</span>超微电脑案（Super Micro）</h2>
+  <div class="card-grid">
+    <div class="info-card">
+      <div class="card-tag" style="background:rgba(239,106,106,0.15);color:#ef8a8a;">案件背景</div>
+      <div class="card-title">2026 年 3 月 · 美国联邦起诉</div>
+      <div class="card-body">
+        <ul>
+          <li>超微电脑联合创始人 <strong>Wally Liaw（廖益贤）</strong> + Steven + Willy 三人被起诉</li>
+          <li>罪名：共谋违反出口管制法、走私、欺诈美国</li>
+          <li>2024–2025 年通过东南亚壳公司将 <strong>~$25 亿</strong>装有英伟达芯片的服务器转运至中国</li>
+          <li>Liaw 在加州被捕，交保；Steven 在逃；Willy 被拘留</li>
+          <li>超微电脑未列为被告，配合调查</li>
+        </ul>
+      </div>
+    </div>
+    <div class="info-card">
+      <div class="card-tag" style="background:rgba(106,225,160,0.15);color:#8aebb8;">后续进展</div>
+      <div class="card-title">2026 年 5–6 月 · 台湾 &amp; 独立调查</div>
+      <div class="card-body">
+        <ul>
+          <li>台湾基隆地检署：3 名嫌疑人以虚假报关文件将超微电脑服务器（含英伟达芯片）出口至中国/港/澳</li>
+          <li>台湾 6 月：4 名超微电脑员工被扣留询问</li>
+          <li>超微电脑独立调查：董事会未发现现任高管知情证据，但细节披露有限</li>
+        </ul>
+      </div>
+    </div>
+    <div class="info-card">
+      <div class="card-tag" style="background:rgba(124,106,239,0.15);color:#a89dff;">与黄仁勋事件关联</div>
+      <div class="card-title">为"间谍叙事"提供实质土壤</div>
+      <div class="card-body">
+        <ul>
+          <li>黄仁勋本人在台北公开呼吁超微电脑加强出口合规——"我们曾向 Inspur 出售芯片，其超级计算机加强了中方军力"</li>
+          <li>此案证明芯片转运链条存在，让国会鹰派有"国家安全"抓手</li>
+          <li>与 Alice Huang / Megaspeed 案形成双重证据链，强化"黄仁勋被利用"叙事</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ RASA ═══════════ -->
+<section id="rasa">
+  <h2><span class="icon">⚖️</span>RASA 法案（远程访问安全法）</h2>
+  <div class="card-grid">
+    <div class="info-card">
+      <div class="card-tag" style="background:rgba(106,225,160,0.15);color:#8aebb8;">法案概要</div>
+      <div class="card-title">S. 3519 · 众议院已通过，参议院待审</div>
+      <div class="card-body">
+        <ul>
+          <li><strong>2026.1.12</strong> 众议院以 <strong>369:22</strong> 通过</li>
+          <li>主要发起人：Mike Lawler（R-NY）；参议院版：McCormick + Wyden</li>
+          <li>授权 <strong>BIS（工业与安全局）</strong>对"远程访问"受 EAR 管制物品要求许可证</li>
+          <li>核心逻辑：物理出口禁令 ≠ 云端远程访问禁令，本法案堵上这个漏洞</li>
+          <li>一旦通过，中国云厂商在海外租用英伟达芯片训练 AI 需向美国商务部申请许可</li>
+        </ul>
+      </div>
+    </div>
+    <div class="info-card">
+      <div class="card-tag" style="background:rgba(255,209,102,0.15);color:#ffd166;">与黄仁勋事件的催化效应</div>
+      <div class="card-title">丑闻 = RASA 加速通过的"推手"</div>
+      <div class="card-body">
+        <ul>
+          <li>黄仁勋丑闻让"中国通过云端远程获取先进芯片"问题被放大到国家安全叙事</li>
+          <li>中企已内部讨论锁定海外英伟达算力（路透社三名知情人士）</li>
+          <li>中国灰色市场囤积受限芯片需求推高；一家军方关联黑名单大学上月仍购 H200</li>
+          <li>众议院 Select Committee 主席 John Moolenaar：「CCP 的 AI 雄心靠海外数据中心里的美国芯片，本法案让法律跟上数字时代」</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 国会 ═══════════ -->
+<section id="congress">
+  <h2><span class="icon">🏛️</span>国会 &amp; 政治战线</h2>
+  <table>
+    <thead>
+      <tr><th>主体</th><th>行动 / 表态</th><th>时间</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>参议员 Warren + Coons</strong>（民主党）</td>
+        <td>致函商务部长 Lutnick、国务卿 Rubio、白宫幕僚长 Miller：要求保留英伟达对华芯片出口所有文件；要求就国安风险向国会作简报；信中写道："联邦政府有效执行出口管制、保护国家安全的能力令人严重担忧"</td>
+        <td>11/12</td>
+      </tr>
+      <tr>
+        <td><strong>众议院外交事务委员会</strong></td>
+        <td>公开要求黄仁勋向国会说明 Alice Huang 是否为中国间谍；参议院工作人员告知 BBC：若拒不出席可发传票</td>
+        <td>11/12 起</td>
+      </tr>
+      <tr>
+        <td><strong>众议院情报委员会（Himes）</strong></td>
+        <td>11/11 机密简报后：直接问 FBI 局长 Clayton 和 CIA 局长 Ratcliffe 反间谍调查是否启动，"他们不知道"——FBI 尚未正式立案</td>
+        <td>11/11</td>
+      </tr>
+      <tr>
+        <td><strong>特朗普（总统）</strong></td>
+        <td>公开称"FBI 在查这件事"；此前（11/9）称黄仁勋"是个好人，会没事的"</td>
+        <td>11/9 – 11/12</td>
+      </tr>
+      <tr>
+        <td><strong>马斯克</strong></td>
+        <td>发文支持黄仁勋："如果能雇佣他是一种荣幸"</td>
+        <td>11/9</td>
+      </tr>
+      <tr>
+        <td><strong>中国外交部（毛宁）</strong></td>
+        <td>例行记者会：美方"应当停止编造所谓的间谍叙事，为实施科技封锁寻找借口"；确认中美元首仍将在 APEC 深圳峰会会晤</td>
+        <td>11/12</td>
+      </tr>
+      <tr>
+        <td><strong>台湾</strong></td>
+        <td>撤销 Alice Huang 入境许可，禁止再次入境（与间谍指控相关）</td>
+        <td>11/11</td>
+      </tr>
+      <tr>
+        <td><strong>新加坡</strong></td>
+        <td>2025 年已对 Alice Huang 进行海关法调查（未起诉）；目前 Megaspeed 由另一位 CEO 管理</td>
+        <td>2025</td>
+      </tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ═══════════ 集体诉讼 ═══════════ -->
+<section id="lawsuit">
+  <h2><span class="icon">📋</span>集体诉讼（Kistenmacher v. NVIDIA）</h2>
+  <div class="card-grid">
+    <div class="info-card">
+      <div class="card-tag" style="background:rgba(239,106,106,0.15);color:#ef8a8a;">案件基本信息</div>
+      <div class="card-title">案号：5:26-cv-13448（N.D. Cal. 联邦法院）</div>
+      <div class="card-body">
+        <ul>
+          <li><strong>提起日期</strong>：2026.11.9（美股收盘后 5 分钟）</li>
+          <li><strong>原告</strong>：Mark Kistenmacher（Rosen Law 代理）</li>
+          <li><strong>被告</strong>：NVIDIA Corporation + Jensen Huang</li>
+          <li><strong>诉因</strong>：证券法欺诈——被告就黄仁勋与 Alice Huang 的关系向投资者作出虚假/误导性陈述</li>
+          <li><strong>核心指控</strong>：若投资者知悉"CEO 与疑似中国间谍有亲密关系"这一重大风险，不会以"人为抬高的价格"买入</li>
+        </ul>
+      </div>
+    </div>
+    <div class="info-card">
+      <div class="card-tag" style="background:rgba(255,209,102,0.15);color:#ffd166;">类期间 &amp; 截止日</div>
+      <div class="card-title">谁可以加入？什么时候截止？</div>
+      <div class="card-body">
+        <ul>
+          <li><strong>类期间</strong>：2025.10.9 – 2026.11.8（含两端）内买入英伟达股票者自动为潜在类成员</li>
+          <li><strong>申请 lead plaintiff 截止</strong>：2027.1.8（向联邦法院申请）</li>
+          <li><strong>当前状态</strong>：拟议类诉，尚未获法院认证；是否构成"重大风险"尚待判决</li>
+          <li><strong>索赔</strong>：未指定具体金额，要求陪审团审理</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="quote-box" style="margin-top:16px;">
+    "英伟达 11/9 当日股价下跌 4.3%，市值蒸发约 1900 亿美元。这是诉讼方主张的'虚假价格'基准。"
+    <div class="quote-source">— Reuters / AP 报道</div>
+  </div>
+</section>
+
+<!-- ═══════════ 接班人 ═══════════ -->
+<section id="succession">
+  <h2><span class="icon">👔</span>接班人候选名单</h2>
+  <p style="color:var(--text-dim); margin-bottom:16px;">董事会已聘 <strong>Heidrick &amp; Struggles</strong>（11/17 财报会确认）主导正式 CEO 遴选，同时考虑内外部候选人，<strong>无时间表</strong>。以下为已见诸报章的名字：</p>
+  <table>
+    <thead>
+      <tr><th>候选人</th><th>现职 / 背景</th><th>状态</th><th>备注</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><strong>Colette Kress</strong></td>
+        <td>英伟达 CFO（现 59 岁）</td>
+        <td><span class="tag tag-person">临时 CEO</span></td>
+        <td>兼任 CFO，过渡期掌权；已召集管理团队紧急会议；内部人称黄仁勋"没她拍不了板"，是英伟达"安静的权力中心"</td>
+      </tr>
+      <tr>
+        <td><strong>Rene Haas</strong></td>
+        <td>Arm Holdings CEO（2022 年起）；2006–2013 任英伟达计算产品事业部 VP</td>
+        <td><span class="tag tag-politics">已被董事会接洽 · 或入终选名单</span></td>
+        <td>FT 报道英伟达董事会已主动询问；Arm 股价闻讯跌 6%；Bloomberg（11/15）称其与 Lisa Su 最可能进入终选名单；"他曾在英伟达直接向黄仁勋汇报，两人私交甚笃"</td>
+      </tr>
+      <tr>
+        <td><strong>Ian Buck</strong></td>
+        <td>英伟达数据中心执行副总裁</td>
+        <td><span class="tag tag-person">华尔街传闻</span></td>
+        <td>CUDA 软件核心缔造者之一；英伟达内部核心人物</td>
+      </tr>
+      <tr>
+        <td><strong>Chris Malachowsky</strong></td>
+        <td>英伟达联合创始人（近 40 项专利）</td>
+        <td><span class="tag tag-person">华尔街传闻</span></td>
+        <td>曾任英伟达 Fellow，负责运营/工程/研究</td>
+      </tr>
+      <tr>
+        <td><strong>Lisa Su</strong></td>
+        <td>AMD CEO</td>
+        <td><span class="tag tag-politics">被提及 · 或入终选名单</span></td>
+        <td>半导体业最具影响力女性 CEO；Bloomberg（11/15）称其与 Rene Haas 最可能进入终选名单；若接任将跨公司</td>
+      </tr>
+      <tr>
+        <td><strong>Sanjay Mehrotra</strong></td>
+        <td>Micron CEO（印度裔）</td>
+        <td><span class="tag tag-event">媒体列入观察</span></td>
+        <td>存储芯片龙头掌舵人，被媒体列为"可能接替黄仁勋"的候选人之一（11/19 报道）</td>
+      </tr>
+      <tr>
+        <td><strong>Madison Huang</strong></td>
+        <td>黄仁勋女儿</td>
+        <td><span class="tag tag-event">网络热议</span></td>
+        <td>与父亲同在英伟达高管层；"家族传承"话题引发热议，非官方候选</td>
+      </tr>
+      <tr>
+        <td><strong>Tim Cook / Thomas Kurian / Matt Garman / Eric Schmidt</strong></td>
+        <td>苹果 / Google Cloud / AWS / 前 Google CEO</td>
+        <td><span class="tag tag-event">网络热议</span></td>
+        <td>社交媒体热炒，无官方确认</td>
+      </tr>
+    </tbody>
+  </table>
+  <div class="quote-box" style="margin-top:16px;">
+    "难处在于：要找到一个能够兼具黄仁勋的技术知识、战略眼光，以及他在全球科技业所建立的人脉关系的人。"
+    <div class="quote-source">— 分析师刘俊贝（Ten Cap），BBC 采访</div>
+  </div>
+</section>
+
+<!-- ═══════════ 辞职后一周 ═══════════ -->
+<section id="post">
+  <h2><span class="icon">⏪</span>辞职后一周（11/13–11/17）· 最新进展</h2>
+  <p style="color:var(--text-dim); margin-bottom:20px;">黄仁勋 11/12 辞职后的一周，三条主线同时推进：商业上"一切照常"、人事上董事会关门打狗、政治上 12/1 国会作证倒计时。以下为 11/13–11/17 的关键增量。</p>
+  <div class="card-grid">
+    <div class="info-card">
+      <div class="card-tag" style="background:rgba(106,225,160,0.15);color:#8aebb8;">11/17 · 财报</div>
+      <div class="card-title">Q3 FY27 营收 $115.8B · 同比 +103%（超预期）</div>
+      <div class="card-body">
+        <ul>
+          <li>数据中心 $107.6B / 边缘计算 $8.2B；Vera Rubin 首季贡献约 $20B</li>
+          <li>Q4 指引 $130B ±3%；FY2028 增速预期 70%→75%</li>
+          <li>亚洲芯片股两连跌（Kospi 半年新低）；财报被评"比任何季度都强"</li>
+          <li>Heidrick &amp; Struggles 主导 CEO 遴选；Harvey Jones："无意恢复黄仁勋 CEO 职务"</li>
+        </ul>
+      </div>
+    </div>
+    <div class="info-card">
+      <div class="card-tag" style="background:rgba(239,106,106,0.15);color:#ef8a8a;">11/16 · 游说</div>
+      <div class="card-title">黄仁勋"回归游说" vs 董事会关门</div>
+      <div class="card-body">
+        <ul>
+          <li>请愿书签名超 15 万；盟友"war room"游说董事会；Sam Altman 表态"英雄有瑕疵"</li>
+          <li>但英伟达最铁华尔街粉丝："回去当 CEO 是荒谬的"</li>
+          <li>Harvey Jones 在财报会一锤定音，回归希望基本破灭</li>
+        </ul>
+      </div>
+    </div>
+    <div class="info-card">
+      <div class="card-tag" style="background:rgba(255,209,102,0.15);color:#ffd166;">11/17 · 制度补课</div>
+      <div class="card-title">英伟达设"国家安全与出口管制监督委员会"</div>
+      <div class="card-body">
+        <ul>
+          <li>专责监督 AI 芯片出口合规，黄仁勋离任后的制度补课</li>
+          <li>美财政部长要求"尽快"就 Megaspeed 案向英伟达要说法</li>
+          <li>12/1 黄仁勋出席众院委员会作证，12/2 总法律顾问 Tim Teter 陪同</li>
+        </ul>
+      </div>
+    </div>
+    <div class="info-card">
+      <div class="card-tag" style="background:rgba(124,106,239,0.15);color:#a89dff;">11/13 · 中国反应</div>
+      <div class="card-title">A 股"英伟达产业链"重挫 · 国产芯片股大涨</div>
+      <div class="card-body">
+        <ul>
+          <li>创业板指下挫逾 3%；天孚通信、胜宏科技等供应链龙头重挫</li>
+          <li>寒武纪 12 日 +8.11%、13 日早盘再 +5%；摩尔线程、沐曦等国产 GPU 涨超 8%</li>
+          <li>中概股"抢算力"叙事升温：多家中国 AI 企业抢租海外数据中心</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 中国抢算力 ═══════════ -->
+<section id="china">
+  <h2><span class="icon">🇨🇳</span>中国 AI 企业抢算力</h2>
+  <div class="card-grid">
+    <div class="info-card">
+      <div class="card-tag" style="background:rgba(239,106,106,0.15);color:#ef8a8a;">现状</div>
+      <div class="card-title">灰色市场 &amp; 海外算力租赁</div>
+      <div class="card-body">
+        <ul>
+          <li>中国大型云服务商已<strong>内部讨论锁定海外英伟达算力</strong>，部分公司已联系数据中心运营商预订</li>
+          <li>较小的 AI 实验室也在接洽东南亚大型算力租赁供应商</li>
+          <li>一家<strong>与中国军方关系密切、被列入出口黑名单</strong>的大学上月仍采购了英伟达 H200 芯片</li>
+          <li>贸易商和中间商正囤积受限芯片，执法收紧预期推高灰色市场</li>
+        </ul>
+      </div>
+    </div>
+    <div class="info-card">
+      <div class="card-tag" style="background:rgba(255,209,102,0.15);color:#ffd166;">触发因素</div>
+      <div class="card-title">RASA 法案 + 黄仁勋丑闻叠加</div>
+      <div class="card-body">
+        <ul>
+          <li>黄仁勋事件让"中国通过云端远程获取先进芯片"问题被国会放大</li>
+          <li>RASA 若通过，海外租用受限芯片需向 BIS 申请许可证，中国 AI 开发成本将大幅上升</li>
+          <li>中国 AI 企业担心美国借黄仁勋风波收紧远程访问限制，抢在窗口期囤算力</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 各方立场 ═══════════ -->
+<section id="reactions">
+  <h2><span class="icon">🗣️</span>各方立场速览</h2>
+  <table>
+    <thead>
+      <tr><th>主体</th><th>立场</th><th>关键词</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><strong>英伟达官方</strong></td><td>"没有理由相信国安受到损害或机密泄露"；承诺独立调查；11/17 财报会重申"一切照常"，并设国家安全监督委员会</td><td><span class="tag tag-company">企业自保</span></td></tr>
+      <tr><td><strong>黄仁勋（本人）</strong></td><td>11/12 起拒绝置评；12/1 将在众议院委员会作证（原 11/18 闭门听证改期）</td><td><span class="tag tag-person">沉默策略</span></td></tr>
+      <tr><td><strong>特朗普</strong></td><td>"相信他"、"会没事的"；同时称"FBI 在查"；据报道多次致电黄仁勋劝其争取留任（11/13 报道）</td><td><span class="tag tag-politics">政治保护伞（存疑）</span></td></tr>
+      <tr><td><strong>马斯克</strong></td><td>"雇佣他是荣幸"；11/16 起加入"回归游说"阵营，与 Kalanick、Garry Tan 等集结造势</td><td><span class="tag tag-politics">声援</span></td></tr>
+      <tr><td><strong>Sam Altman</strong></td><td>"英雄有瑕疵"，行业会没事；为回归游说背书但强调黄仁勋个人问题</td><td><span class="tag tag-person">中立偏支持</span></td></tr>
+      <tr><td><strong>董事会主席 Harvey Jones</strong></td><td>11/17 财报会："董事会一致接受辞职，无意恢复黄仁勋 CEO 职务"</td><td><span class="tag tag-company">关门定调</span></td></tr>
+      <tr><td><strong>美财政部长</strong></td><td>要求英伟达"尽快"就 Megaspeed 协助规避出口管制一事给出说法（11/16）</td><td><span class="tag tag-law">监管施压</span></td></tr>
+      <tr><td><strong>沃伦/库恩斯参议员</strong></td><td>要求保留出口文件 + 国会简报；强调"联邦政府执行出口管制能力令人担忧"</td><td><span class="tag tag-law">问责施压</span></td></tr>
+      <tr><td><strong>中国外交部（毛宁）</strong></td><td>"停止编造间谍叙事，为科技封锁找借口"；确认 APEC 深圳会晤照常</td><td><span class="tag tag-politics">反制叙事</span></td></tr>
+      <tr><td><strong>伯恩斯坦（Rasgon）</strong></td><td>目标价下调一半；"这件事可能还有深层问题未被充分揭露"</td><td><span class="tag tag-market">华尔街谨慎</span></td></tr>
+      <tr><td><strong>英伟达员工（匿名）</strong></td><td>第一段曝光"没太当回事"；第二段（下属）"这太疯狂了"</td><td><span class="tag tag-event">内部震动</span></td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- ═══════════ 接下来 ═══════════ -->
+<section id="next">
+  <h2><span class="icon">🔮</span>接下来要看什么（截至 11/20 更新）</h2>
+  <div class="card-grid">
+    <div class="info-card">
+      <div class="card-tag" style="background:rgba(239,106,106,0.15);color:#ef8a8a;">12/1–12/2</div>
+      <div class="card-title">黄仁勋出席众议院委员会作证</div>
+      <div class="card-body">12/1 黄仁勋本人、12/2 总法律顾问 Tim Teter 分别出席；焦点：Alice Huang 身份、Megaspeed 芯片转运、游说动机。原 11/18 闭门听证改期至此。</div>
+    </div>
+    <div class="info-card">
+      <div class="card-tag" style="background:rgba(124,106,239,0.15);color:#a89dff;">持续</div>
+      <div class="card-title">正式 CEO 人选（Heidrick &amp; Struggles 主导）</div>
+      <div class="card-body">Rene Haas / Lisa Su 被指最可能进终选名单；内部候选（Kress / Buck / Malachowsky）是否胜出；Micron 的 Sanjay Mehrotra 也被列入观察。</div>
+    </div>
+    <div class="info-card">
+      <div class="card-tag" style="background:rgba(106,225,160,0.15);color:#8aebb8;">持续</div>
+      <div class="card-title">"回归游说" vs 董事会定调</div>
+      <div class="card-body">请愿书超 15 万签名；Harvey Jones 已明确"无意恢复黄仁勋 CEO 职务"，游说方下一步动作（是否发起股东动议）值得关注。</div>
+    </div>
+    <div class="info-card">
+      <div class="card-tag" style="background:rgba(106,225,160,0.15);color:#8aebb8;">参议院</div>
+      <div class="card-title">RASA 法案审议</div>
+      <div class="card-body">黄仁勋事件是否成为加速通过 RASA 的政治动力；中企海外算力租赁格局将如何变化；美财政部已要求英伟达"尽快"回应 Megaspeed 案。</div>
+    </div>
+    <div class="info-card">
+      <div class="card-tag" style="background:rgba(255,209,102,0.15);color:#ffd166;">持续</div>
+      <div class="card-title">A 股"英伟达产业链" vs 国产芯片分化</div>
+      <div class="card-body">光模块/供应链龙头承压、国产 GPU（寒武纪、摩尔线程、沐曦）资金涌入的分化是否持续；中企"抢算力"是否实质落地。</div>
+    </div>
+    <div class="info-card">
+      <div class="card-tag" style="background:rgba(239,106,106,0.15);color:#ef8a8a;">2027.1.8</div>
+      <div class="card-title">集体诉讼 lead plaintiff 申请截止</div>
+      <div class="card-body">Kistenmacher 案是否获法院类诉认证；11/12 暴跌与 11/17 财报反弹之间的索赔窗口认定。</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ 来源 ═══════════ -->
+<section id="sources">
+  <h2><span class="icon">📚</span>来源</h2>
+  <div class="sources">
+    <h3>主要来源</h3>
+    <ol>
+      <li><a href="https://www.bbc.com/zhongwen/articles/cmn80j4vnj1jo/simp" target="_blank">BBC 中文：深陷丑闻的黄仁勋辞职，AI芯片巨头Nvidia陷入动荡</a></li>
+      <li><a href="https://www.dw.com/zh/黃仁勳辭職-中企憂美收緊監管-忙搶租海外英偉達算力/a-79929183" target="_blank">德国之声中文网：黄仁勋辞职，英伟达与AI行业进入不确定时期</a></li>
+      <li><a href="https://www.bloomberg.com/news/articles/2026-11-09/alice-huang-suspected-china-spy-spent-years-in-nvidia-s-orbit" target="_blank">Bloomberg：Alice Huang, Suspected China Spy, Spent Years in Nvidia's Orbit</a></li>
+      <li><a href="https://en.wikipedia.org/wiki/Alice_Huang_(executive)" target="_blank">Wikipedia：Alice Huang (executive)</a></li>
+      <li><a href="https://apnews.com/article/nvidia-china-ai-jensen-huang-affair-1f060e52b308cb2c649807518d5081e2" target="_blank">AP News：Nvidia and Jensen Huang face shareholder lawsuit</a></li>
+      <li><a href="https://www.reuters.com/world/nvidia-ceo-huang-sued-over-disclosures-related-suspected-chinese-spy-2026-11-09" target="_blank">Reuters：Nvidia, CEO Huang sued over disclosures</a></li>
+      <li><a href="https://finance.yahoo.com/technology/articles/could-former-nvidia-executive-replace-221603173.html" target="_blank">Yahoo Finance：Could a Former Nvidia Executive Replace Jensen Huang?</a></li>
+      <li><a href="https://www.cnn.com/2026/03/19/politics/super-micro-computer-founder-charged-ai-chips-china" target="_blank">CNN：Co-founder of Super Micro charged with diverting $2.5B in AI chips to China</a></li>
+      <li><a href="http://chinaselectcommittee.house.gov/media/press-releases/house-passes-bipartisan-legislation-to-limit-adversaries-remote-access-to-critical-technology" target="_blank">众议院 Select Committee：RASA Press Release（2026.1.12）</a></li>
+      <li><a href="https://corp-intl.com/news/nvidia-class-action-lawsuit" target="_blank">Corp International：Nvidia Class Action Lawsuit Explained</a></li>
+      <li><a href="https://www.coindesk.com/zh/markets/2026/11/12/nvidia-shares-plunge-10-as-jensen-huang-resigns" target="_blank">CoinDesk 中文：NVDA 股价反应</a></li>
+      <li><a href="https://www.iaps.ai/research/remote-access-security-act" target="_blank">Institute for AI Policy and Strategy：RASA 政策简报</a></li>
+      <li><a href="https://www.bbc.com/zhongwen/articles/cjn50zq2n7v1o/simp" target="_blank">BBC 中文：黄仁勋辞职余波——"间谍"迷因与股价"黑天鹅"（11/13）</a></li>
+      <li><a href="https://cn.nytimes.com/technology/20261113/heres-the-latest" target="_blank">纽约时报中文网：黄仁勋辞任英伟达 CEO（11/12–11/13）</a></li>
+      <li><a href="https://nvidianews.nvidia.com/news/nvidia-announces-ceo-transition" target="_blank">英伟达官方新闻稿：CEO Transition（11/12）</a></li>
+      <li><a href="https://nvidianews.nvidia.com/news/nvidia-board-of-directors-establishes-national-security-and-export-control-oversight-committee" target="_blank">英伟达官方新闻稿：设"国家安全与出口管制监督委员会"（11/17）</a></li>
+      <li><a href="https://finance.yahoo.com/technology/live/nvidia-live-updates-interim-ceo-kress-prepares-for-q3-earnings-with-huang-reportedly-planning-comeback-153114076.html" target="_blank">Yahoo Finance Live：Nvidia Q3 FY27 财报——董事会无意恢复黄仁勋 CEO 职务（11/17）</a></li>
+      <li><a href="https://economictimes.indiatimes.com/tech/technology/jensen-huang-to-appear-before-us-house-committees-on-december-1/articleshow/135932177.cms" target="_blank">Economic Times：黄仁勋 12/1 出席众议院委员会作证、Teter 12/2 陪同（11/17）</a></li>
+      <li><a href="https://economictimes.indiatimes.com/tech/technology/us-treasury-chief-wants-answers-soon-from-nvidia/articleshow/135864263.cms" target="_blank">Economic Times：美财政部长要求英伟达"尽快"回应 Megaspeed 案（11/16）</a></li>
+      <li><a href="https://www.tweaktown.com/hubs/jensen-huang/index.html" target="_blank">TweakTown 黄仁勋专页（99 篇，11/17 更新）：回归游说、Lisa Su 或入终选、RTX 50 系日本降价等</a></li>
+    </ol>
+  </div>
+</section>
+
+</div><!-- /container -->
+
+<!-- ═══════════ D3 关系图谱 ═══════════ -->
+<script>
+(function() {
+  // ── 节点数据 ──
+  const nodes = [
+    // 人物
+    {id:'jensen', label:'黄仁勋\nJensen Huang', type:'person', r:26},
+    {id:'lori',   label:'Lori Huang\n（妻子）',       type:'person', r:14},
+    {id:'madison',label:'Madison Huang\n（女儿）',     type:'person', r:12},
+    {id:'alice',  label:'Alice Huang\n黄乐',           type:'intel',  r:22},
+    {id:'powell', label:'Kimberly\nPowell',            type:'person', r:16},
+    {id:'kress',  label:'Colette\nKress\n（临时CEO）', type:'person', r:18},
+    {id:'haas',   label:'Rene Haas\n（Arm CEO）',      type:'person', r:16},
+    {id:'buck',   label:'Ian Buck\n（英伟达VP）',      type:'person', r:14},
+    {id:'malach', label:'Chris Malachowsky\n（联创）', type:'person', r:14},
+    {id:'lisasu', label:'Lisa Su\n（AMD CEO）',        type:'person', r:14},
+    {id:'himes',  label:'Jim Himes\n（众院情报委）',   type:'politics', r:14},
+    {id:'warren', label:'Elizabeth Warren\n（参议员）', type:'politics', r:14},
+    {id:'trump',  label:'Donald Trump\n（总统）',       type:'politics', r:18},
+    {id:'muske',  label:'Elon Musk',                  type:'politics', r:16},
+    {id:'maoning',label:'毛宁\n（中国外交部）',         type:'politics', r:14},
+    {id:'kang',   label:'Kang Wei\n（合芯资本）',       type:'person', r:12},
+    // 公司/机构
+    {id:'nvidia',  label:'英伟达\nNVIDIA',              type:'company', r:28},
+    {id:'megaspeed',label:'Megaspeed\n（新加坡）',      type:'company', r:18},
+    {id:'speedm',  label:'Speedmatrix\n（马来西亚）',   type:'company', r:14},
+    {id:'alibaba', label:'阿里巴巴',                   type:'company', r:16},
+    {id:'tencent', label:'腾讯',                       type:'company', r:14},
+    {id:'apex',    label:'Apex\n（阿里子公司）',        type:'company', r:12},
+    {id:'smci',    label:'超微电脑\nSuper Micro',       type:'company', r:16},
+    {id:'liaw',    label:'Wally Liaw\n（联创）',        type:'person',  r:12},
+    {id:'inspir',  label:'浪潮集团\nInspur',            type:'company', r:12},
+    {id:'averys',  label:'Averys\n（浪潮美国公司）',    type:'company', r:12},
+    {id:'hsbc',    label:'汇丰银行',                    type:'company', r:10},
+    {id:'arm',     label:'Arm Holdings',               type:'company', r:14},
+    {id:'amd',     label:'AMD',                       type:'company', r:14},
+    // 事件
+    {id:'resign',   label:'辞职公告\n11/12',            type:'event', r:22},
+    {id:'affair1',  label:'第一段婚外情\n（Alice）',    type:'event', r:18},
+    {id:'affair2',  label:'第二段婚外情\n（Powell）',   type:'event', r:18},
+    {id:'invest',   label:'独立调查\n（董事会）',        type:'event', r:16},
+    {id:'hearing',  label:'国会作证\n12/1 众院',    type:'event', r:18},
+    {id:'lawsuit',  label:'集体诉讼\n11/9',            type:'event', r:16},
+    {id:'stockdrop',label:'股价暴跌\n−5500亿',          type:'event', r:18},
+    {id:'twban',    label:'台湾禁止入境\n11/11',        type:'event', r:14},
+    {id:'fbi',      label:'FBI 调查\n（特朗普提及）',    type:'intel', r:14},
+    {id:'harvey',  label:'Harvey Jones\n（首任董事长）', type:'politics', r:14},
+    {id:'earn1117', label:'Q3 FY27 财报\n11/17 · $115.8B', type:'event', r:14},
+    // 法案/法律
+    {id:'rasa',    label:'RASA\n远程访问安全法',        type:'law', r:18},
+    {id:'ear',     label:'EAR\n出口管制条例',           type:'law', r:14},
+    {id:'exportlaw',label:'出口管制\n改革法',            type:'law', r:14},
+    // 情报/执法
+    {id:'mss',     label:'中国国安部\nMSS',             type:'intel', r:16},
+    {id:'doj',     label:'美国司法部\nDOJ',              type:'intel', r:16},
+    {id:'bis',     label:'BIS\n工业与安全局',            type:'intel', r:14},
+    {id:'chianai', label:'中国 AI 企业\n抢算力',         type:'event', r:14},
+  ];
+
+  // ── 连线数据 ──
+  const links = [
+    // 人物关系
+    {source:'jensen', target:'lori',     label:'妻子（40年）'},
+    {source:'jensen', target:'madison',  label:'女儿'},
+    {source:'jensen', target:'alice',    label:'第一段婚外情'},
+    {source:'jensen', target:'powell',   label:'第二段婚外情（下属）'},
+    {source:'alice',  target:'megaspeed',label:'前控股人'},
+    {source:'alice',  target:'kang',     label:'商业伙伴'},
+    {source:'alice',  target:'hsbc',     label:'曾任职'},
+    {source:'megaspeed',target:'speedm', label:'分支公司'},
+    {source:'speedm', target:'apex',     label:'算力租赁'},
+    {source:'apex',   target:'alibaba',  label:'子公司'},
+    {source:'alice',  target:'tencent',  label:'业务往来'},
+    {source:'alice',  target:'alibaba',  label:'投资关系'},
+    {source:'mss',    target:'alice',    label:'（被指）招募'},
+    {source:'fbi',    target:'alice',    label:'（调查）是否间谍'},
+    {source:'jensen', target:'nvidia',   label:'创始人/CEO'},
+    {source:'kress',  target:'nvidia',   label:'临时 CEO + CFO'},
+    {source:'haas',   target:'arm',      label:'CEO'},
+    {source:'haas',   target:'nvidia',   label:'前VP（2006-13）'},
+    {source:'buck',   target:'nvidia',   label:'数据中心 VP'},
+    {source:'malach', target:'nvidia',   label:'联合创始人'},
+    {source:'lisasu', target:'amd',      label:'CEO'},
+    {source:'liaw',   target:'smci',     label:'联合创始人'},
+    {source:'inspir', target:'averys',   label:'美国子公司更名'},
+    // 事件链
+    {source:'affair1', target:'jensen',  label:'涉及'},
+    {source:'affair1', target:'alice',   label:'涉及'},
+    {source:'affair1', target:'invest', label:'触发'},
+    {source:'affair2', target:'powell',  label:'涉及'},
+    {source:'affair2', target:'resign',  label:'致命一击'},
+    {source:'invest',  target:'resign',  label:'导致'},
+    {source:'resign',  target:'kress',   label:'交接'},
+    {source:'resign',  target:'stockdrop',label:'触发'},
+    {source:'resign',  target:'hearing', label:'前奏'},
+    {source:'lawsuit', target:'jensen',  label:'被告'},
+    {source:'lawsuit', target:'nvidia',  label:'被告'},
+    {source:'hearing', target:'himes',   label:'出席'},
+    {source:'hearing', target:'jensen',  label:'须出席'},
+    {source:'warren',  target:'hearing', label:'施压'},
+    {source:'trump',   target:'fbi',     label:'"FBI在查"'},
+    {source:'trump',   target:'jensen',  label:'"好人"表态'},
+    {source:'muske',   target:'jensen',  label:'声援'},
+    {source:'maoning', target:'resign',  label:'官方回应'},
+    {source:'rasa',    target:'chianai', label:'触发抢算力'},
+    {source:'rasa',    target:'bis',     label:'授权BIS'},
+    {source:'ear',     target:'rasa',    label:'修订对象'},
+    {source:'smci',    target:'nvidia',  label:'芯片采购'},
+    {source:'megaspeed',target:'nvidia', label:'芯片采购'},
+    {source:'averys',  target:'megaspeed',label:'服务器来源'},
+    {source:'twban',   target:'alice',   label:'禁止入境'},
+    {source:'doj',     target:'liaw',    label:'起诉'},
+    {source:'doj',     target:'alice',   label:'（未定论）'},
+    {source:'mss',     target:'twban',   label:'背景'},
+    {source:'harvey', target:'nvidia',  label:'首任董事长'},
+    {source:'harvey', target:'jensen',  label:'"不恢复CEO职务"(11/17)'},
+    {source:'earn1117', target:'nvidia', label:'营收超预期'},
+    {source:'earn1117', target:'kress',  label:'Kress主持'},
+  ];
+
+  // ── 颜色映射 ──
+  const colorMap = {
+    person:   '#7c6aef',
+    company:  '#4a9eff',
+    event:    '#ef6a6a',
+    law:      '#6ae1a0',
+    politics: '#ffd166',
+    intel:    '#c88dff',
+  };
+
+  // ── 初始化 SVG ──
+  const svg = d3.select('#graph-svg');
+  const wrapper = document.querySelector('.graph-wrapper');
+  let W = wrapper.clientWidth - 2;
+  let H = 600 - 60; // subtract toolbar height
+  svg.attr('width', W).attr('height', H);
+
+  // 缩放
+  const g = svg.append('g');
+  const zoom = d3.zoom()
+    .scaleExtent([0.3, 4])
+    .on('zoom', (e) => g.attr('transform', e.transform));
+  svg.call(zoom);
+  svg.call(zoom.transform, d3.zoomIdentity.translate(W/2, H/2).scale(0.85).translate(-W/2, -H/2));
+
+  // ── 力导向模拟 ──
+  const simulation = d3.forceSimulation(nodes)
+    .force('link',    d3.forceLink(links).id(d=>d.id).distance(110).strength(0.4))
+    .force('charge',  d3.forceManyBody().strength(-400))
+    .force('center',  d3.forceCenter(W/2, H/2))
+    .force('collision', d3.forceCollide().radius(d=>d.r+8));
+
+  // 连线
+  const link = g.append('g').attr('stroke-opacity', 0.5)
+    .selectAll('line')
+    .data(links)
+    .join('line')
+    .attr('stroke', '#4a4a6a')
+    .attr('stroke-width', 1.5);
+
+  // 连线标签
+  const linkLabel = g.append('g')
+    .selectAll('text')
+    .data(links)
+    .join('text')
+    .text(d=>d.label)
+    .attr('font-size','9px')
+    .attr('fill','#6a6a8a')
+    .attr('text-anchor','middle')
+    .attr('pointer-events','none');
+
+  // 节点
+  const node = g.append('g')
+    .selectAll('g')
+    .data(nodes)
+    .join('g')
+    .call(d3.drag()
+      .on('start', (e,d)=>{ if(!e.active) simulation.alphaTarget(0.3).restart(); d.fx=d.x; d.fy=d.y; })
+      .on('drag',  (e,d)=>{ d.fx=e.x; d.fy=e.y; })
+      .on('end',   (e,d)=>{ if(!e.active) simulation.alphaTarget(0); d.fx=null; d.fy=null; }));
+
+  node.append('circle')
+    .attr('r', d=>d.r)
+    .attr('fill', d=>colorMap[d.type] || '#666')
+    .attr('fill-opacity', 0.25)
+    .attr('stroke', d=>colorMap[d.type])
+    .attr('stroke-width', 2)
+    .attr('stroke-opacity', 0.8);
+
+  node.append('text')
+    .text(d=>d.label.split('\n')[0])
+    .attr('text-anchor','middle')
+    .attr('dy', -4)
+    .attr('fill','#e0e0f0')
+    .attr('font-size','11px')
+    .attr('font-weight','600');
+
+  node.append('text')
+    .text(d=>d.label.split('\n').slice(1).join(' '))
+    .attr('text-anchor','middle')
+    .attr('dy','12')
+    .attr('fill','#8a8aaa')
+    .attr('font-size','9px');
+
+  // 节点悬停
+  node.append('circle')
+    .attr('r', d=>d.r+4)
+    .attr('fill','transparent')
+    .attr('cursor','pointer')
+    .on('mouseenter', function(e,d){
+      // 高亮相连节点
+      const connected = new Set();
+      links.forEach(l=>{
+        if(l.source.id===d.id) connected.add(l.target.id);
+        if(l.target.id===d.id) connected.add(l.source.id);
+      });
+      connected.add(d.id);
+      node.select('circle').transition().duration(200)
+        .attr('fill-opacity', n=>connected.has(n.id)?0.5:0.1);
+      node.select('text').transition().duration(200)
+        .attr('fill-opacity', n=>connected.has(n.id)?1:0.25);
+      link.transition().duration(200)
+        .attr('stroke', l=>(l.source.id===d.id||l.target.id===d.id)?colorMap[d.type]:'#4a4a6a')
+        .attr('stroke-opacity', l=>(l.source.id===d.id||l.target.id===d.id)?0.9:0.1);
+      linkLabel.transition().duration(200)
+        .attr('fill-opacity', l=>(l.source.id===d.id||l.target.id===d.id)?1:0.1);
+    })
+    .on('mouseleave', function(){
+      node.select('circle').transition().duration(200).attr('fill-opacity',0.25);
+      node.select('text').transition().duration(200).attr('fill-opacity',1);
+      link.transition().duration(200).attr('stroke','#4a4a6a').attr('stroke-opacity',0.5);
+      linkLabel.transition().duration(200).attr('fill-opacity',1);
+    });
+
+  // tick
+  simulation.on('tick', () => {
+    link
+      .attr('x1',d=>d.source.x).attr('y1',d=>d.source.y)
+      .attr('x2',d=>d.target.x).attr('y2',d=>d.target.y);
+    linkLabel
+      .attr('x',d=>(d.source.x+d.target.x)/2)
+      .attr('y',d=>(d.source.y+d.target.y)/2 - 4);
+    node.attr('transform',d=>`translate(${d.x},${d.y})`);
+  });
+
+  // ── 工具栏过滤 ──
+  function applyFilters(){
+    const q = document.getElementById('graph-search').value.toLowerCase();
+    const typeChecks = {
+      person:   document.getElementById('show-persons').checked,
+      company:  document.getElementById('show-companies').checked,
+      event:    document.getElementById('show-events').checked,
+      law:      document.getElementById('show-law').checked,
+      politics: document.getElementById('show-politics').checked,
+      intel:    document.getElementById('show-intel') ? document.getElementById('show-intel').checked : true,
+    };
+    node.style('display', d=>{
+      const matchQ = !q || d.label.toLowerCase().includes(q) || d.id.toLowerCase().includes(q);
+      const matchT = typeChecks[d.type] !== false;
+      return (matchQ && matchT) ? null : 'none';
+    });
+    link.style('display', d=>{
+      const sVisible = node.filter(n=>n.data.id===d.source.id).style('display')==='none'?'none':'block';
+      const tVisible = node.filter(n=>n.data.id===d.target.id).style('display')==='none'?'none':'block';
+      // 简化：直接检查节点可见性
+      const sNode = nodes.find(n=>n.id===(d.source.id||d.source));
+      const tNode = nodes.find(n=>n.id===(d.target.id||d.target));
+      if(!sNode||!tNode) return null;
+      const sQ = !q || sNode.label.toLowerCase().includes(q) || sNode.id.toLowerCase().includes(q);
+      const tQ = !q || tNode.label.toLowerCase().includes(q) || tNode.id.toLowerCase().includes(q);
+      const sT = typeChecks[sNode.type]!==false;
+      const tT = typeChecks[tNode.type]!==false;
+      return (sQ&&sT&&tQ&&tT)?null:'none';
+    });
+    linkLabel.style('display', d=>{
+      const sNode = nodes.find(n=>n.id===(d.source.id||d.source));
+      const tNode = nodes.find(n=>n.id===(d.target.id||d.target));
+      if(!sNode||!tNode) return 'none';
+      const sQ = !q || sNode.label.toLowerCase().includes(q) || sNode.id.toLowerCase().includes(q);
+      const tQ = !q || tNode.label.toLowerCase().includes(q) || tNode.id.toLowerCase().includes(q);
+      const sT = typeChecks[sNode.type]!==false;
+      const tT = typeChecks[tNode.type]!==false;
+      return (sQ&&sT&&tQ&&tT)?null:'none';
+    });
+  }
+
+  ['graph-search'].forEach(id=>{
+    document.getElementById(id).addEventListener('input', applyFilters);
+  });
+  ['show-persons','show-companies','show-events','show-law','show-politics'].forEach(id=>{
+    document.getElementById(id).addEventListener('change', applyFilters);
+  });
+
+  // 添加 intel 复选框
+  const toolbar = document.querySelector('.graph-toolbar');
+  const intelLabel = document.createElement('label');
+  intelLabel.innerHTML = '<input type="checkbox" id="show-intel" checked> 情报/执法';
+  toolbar.appendChild(intelLabel);
+  document.getElementById('show-intel').addEventListener('change', applyFilters);
+
+  // 初始：把中心放大一点
+  simulation.nodes(nodes);
+  simulation.force('link').links(links);
+
+  // 让大节点（nvidia/jensen）偏中心
+  nodes.forEach(n=>{
+    if(n.r>20){ n.x=W/2+(Math.random()-0.5)*100; n.y=H/2+(Math.random()-0.5)*100; }
+  });
+
+})();
+</script>
+</body>
+</html>
