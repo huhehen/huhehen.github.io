@@ -493,6 +493,7 @@
         if(ev.key === "Escape") closeSheet();
         return;
       }
+      if(tag === "BUTTON" && ev.key === " ") return;   /* 让按钮自己响应空格 */
       switch(ev.key){
         case "ArrowLeft": ev.preventDefault(); go(-1); break;
         case "ArrowRight": ev.preventDefault(); go(1); break;
