@@ -377,19 +377,28 @@
     return 1;
   }
 
+  var advTimer = null;
+  function cancelAdvance(){ if(advTimer){ clearTimeout(advTimer); advTimer = null; } }
+  function scheduleAdvance(delay){
+    cancelAdvance();
+    if(!auto || idx >= chars.length - 1) return;
+    advTimer = setTimeout(function(){
+      advTimer = null;
+      if(!auto || idx >= chars.length - 1) return;
+      idx++; save(); render();
+    }, delay);
+  }
   function apply(s){
     var c = chars[idx]; if(!c) return;
     var e = data[c.id] || (data[c.id] = { s: 0, c: "" });
     e.s = s;
     if(!e.c) e.c = "";
     save(); render();
-    if(auto && !panelOpen && idx < chars.length - 1){
-      setTimeout(function(){
-        if(auto && !panelOpen && idx < chars.length - 1){ idx++; save(); render(); }
-      }, 230);
-    }
+    if(auto && !noteEl.value.trim()) scheduleAdvance(230);
+    else cancelAdvance();
   }
   function go(d){
+    cancelAdvance();
     var n = idx + d;
     if(n < 0 || n >= chars.length) return;
     idx = n; save(); render();
@@ -446,7 +455,7 @@
     $("btnExport").addEventListener("click", openSheet);
     $("btnClose").addEventListener("click", closeSheet);
     $("btnCopy").addEventListener("click", copyOut);
-    $("autoNext").addEventListener("change", function(){ auto = $("autoNext").checked; save(); });
+    $("autoNext").addEventListener("change", function(){ auto = $("autoNext").checked; if(!auto) cancelAdvance(); save(); });
     $("btnReset").addEventListener("click", function(){
       if(!confirm("清空全部评分？此操作不可撤销。")) return;
       data = {}; idx = 0; save(); render();
@@ -462,9 +471,14 @@
       else e.s = n;
       if(!e.c) e.c = "";
       save(); syncState();
+      /* 点数自动前进：本卡没写批注才跳（写了批注说明还在编辑，不抢） */
+      if(auto && !noteEl.value.trim()) scheduleAdvance(700);
+      else cancelAdvance();
     });
 
+    noteEl.addEventListener("focus", cancelAdvance);
     noteEl.addEventListener("input", function(){
+      cancelAdvance();
       var c = chars[idx]; if(!c) return;
       var v = noteEl.value;
       var e = data[c.id];
