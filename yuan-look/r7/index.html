@@ -12,12 +12,15 @@
   .top h1{margin:0;font-size:20px;font-weight:650;letter-spacing:.02em;}
   main{max-width:1080px;margin:0 auto;padding:4px 14px 40px;}
   h2{font-size:14px;font-weight:600;color:#6f6a5a;margin:18px 2px 8px;}
-  .views{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
-  .stickers{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+  .views,.stickers,.poses{display:grid;gap:8px;}
+  .views{grid-template-columns:repeat(3,1fr);}
+  .stickers{grid-template-columns:repeat(3,1fr);}
+  .poses{grid-template-columns:repeat(4,1fr);}
   figure{margin:0;background:#faf9f6;border:1px solid var(--line);border-radius:10px;padding:5px 5px 4px;}
   figure img{width:100%;display:block;border-radius:6px;background:#eceae4;cursor:zoom-in;object-fit:contain;}
   .views figure img{aspect-ratio:337/600;}
   .stickers figure img{aspect-ratio:1/1;}
+  .poses figure img{aspect-ratio:337/600;}
   figcaption{font-size:11.5px;color:var(--muted);text-align:center;padding:4px 0 1px;}
   .lb{position:fixed;inset:0;background:rgba(20,21,24,.92);display:flex;align-items:center;justify-content:center;z-index:50;}
   .lb[hidden]{display:none;}
@@ -35,7 +38,9 @@
   <h2>三视图</h2>
   <div class="views"><figure><img loading="lazy" src="assets10/r7_001.jpg" data-idx="0" alt="正面"><figcaption>正面</figcaption></figure><figure><img loading="lazy" src="assets10/r7_002.jpg" data-idx="1" alt="正侧面"><figcaption>正侧面</figcaption></figure><figure><img loading="lazy" src="assets10/r7_003.jpg" data-idx="2" alt="背面"><figcaption>背面</figcaption></figure></div>
   <h2>表情包</h2>
-  <div class="stickers"><figure><img loading="lazy" src="assets10/r7_004.jpg" data-idx="0" alt="开心笑"><figcaption>开心笑</figcaption></figure><figure><img loading="lazy" src="assets10/r7_005.jpg" data-idx="1" alt="害羞红脸"><figcaption>害羞红脸</figcaption></figure><figure><img loading="lazy" src="assets10/r7_006.jpg" data-idx="2" alt="鼓嘴生气"><figcaption>鼓嘴生气</figcaption></figure><figure><img loading="lazy" src="assets10/r7_007.jpg" data-idx="3" alt="惊讶"><figcaption>惊讶</figcaption></figure><figure><img loading="lazy" src="assets10/r7_008.jpg" data-idx="4" alt="困倦"><figcaption>困倦</figcaption></figure><figure><img loading="lazy" src="assets10/r7_009.jpg" data-idx="5" alt="眨眼"><figcaption>眨眼</figcaption></figure><figure><img loading="lazy" src="assets10/r7_010.jpg" data-idx="6" alt="委屈要哭"><figcaption>委屈要哭</figcaption></figure><figure><img loading="lazy" src="assets10/r7_011.jpg" data-idx="7" alt="心动星星眼"><figcaption>心动星星眼</figcaption></figure><figure><img loading="lazy" src="assets10/r7_012.jpg" data-idx="8" alt="得意坏笑"><figcaption>得意坏笑</figcaption></figure></div>
+  <div class="stickers"><figure><img loading="lazy" src="assets10/r7_004.jpg" data-idx="3" alt="开心笑"><figcaption>开心笑</figcaption></figure><figure><img loading="lazy" src="assets10/r7_005.jpg" data-idx="4" alt="害羞红脸"><figcaption>害羞红脸</figcaption></figure><figure><img loading="lazy" src="assets10/r7_006.jpg" data-idx="5" alt="鼓嘴生气"><figcaption>鼓嘴生气</figcaption></figure><figure><img loading="lazy" src="assets10/r7_007.jpg" data-idx="6" alt="惊讶"><figcaption>惊讶</figcaption></figure><figure><img loading="lazy" src="assets10/r7_008.jpg" data-idx="7" alt="困倦"><figcaption>困倦</figcaption></figure><figure><img loading="lazy" src="assets10/r7_009.jpg" data-idx="8" alt="眨眼"><figcaption>眨眼</figcaption></figure><figure><img loading="lazy" src="assets10/r7_010.jpg" data-idx="9" alt="委屈要哭"><figcaption>委屈要哭</figcaption></figure><figure><img loading="lazy" src="assets10/r7_011.jpg" data-idx="10" alt="心动星星眼"><figcaption>心动星星眼</figcaption></figure><figure><img loading="lazy" src="assets10/r7_012.jpg" data-idx="11" alt="得意坏笑"><figcaption>得意坏笑</figcaption></figure></div>
+  <h2>姿势集</h2>
+  <div class="poses"><figure><img loading="lazy" src="assets11/r8_001.jpg" data-idx="12" alt="正面坐姿·翘腿"><figcaption>正面坐姿·翘腿</figcaption></figure><figure><img loading="lazy" src="assets11/r8_002.jpg" data-idx="13" alt="侧坐·翘腿"><figcaption>侧坐·翘腿</figcaption></figure><figure><img loading="lazy" src="assets11/r8_003.jpg" data-idx="14" alt="跪坐"><figcaption>跪坐</figcaption></figure><figure><img loading="lazy" src="assets11/r8_004.jpg" data-idx="15" alt="抱膝坐"><figcaption>抱膝坐</figcaption></figure><figure><img loading="lazy" src="assets11/r8_005.jpg" data-idx="16" alt="背手前倾"><figcaption>背手前倾</figcaption></figure><figure><img loading="lazy" src="assets11/r8_006.jpg" data-idx="17" alt="踮脚挥手"><figcaption>踮脚挥手</figcaption></figure><figure><img loading="lazy" src="assets11/r8_007.jpg" data-idx="18" alt="高脚凳·托腮"><figcaption>高脚凳·托腮</figcaption></figure><figure><img loading="lazy" src="assets11/r8_008.jpg" data-idx="19" alt="侧身回眸"><figcaption>侧身回眸</figcaption></figure></div>
 </main>
 <div class="lb" id="lb" hidden>
   <span class="cnt" id="lbCnt"></span>
@@ -47,10 +52,11 @@
 </div>
 <script>
 (function(){
-  var D=[{"id": "r7_001", "kind": "view", "name": "正面", "note": "奶白棉花糖正面全身：蓬松奶白长卷发+云朵发饰，奶白露肩泡泡袖云朵层叠裙，白蕾丝过膝袜，双臂自然下垂平视。", "file": "r7_001.jpg"}, {"id": "r7_002", "kind": "view", "name": "正侧面", "note": "奶白棉花糖正侧面全身（面向左90°）：同套云朵层叠裙与白蕾丝过膝袜，露肩无肩带。", "file": "r7_002.jpg"}, {"id": "r7_003", "kind": "view", "name": "背面", "note": "奶白棉花糖背面全身：背后长卷发与云朵发饰可见，裙后云朵贴饰与鞋跟朝向镜头。", "file": "r7_003.jpg"}, {"id": "r7_004", "kind": "sticker", "name": "开心笑", "note": "眼睛弯弯、张嘴大笑，元气满满的开心笑容", "file": "r7_004.jpg"}, {"id": "r7_005", "kind": "sticker", "name": "害羞红脸", "note": "满脸通红、眼神躲闪，害羞抿嘴笑", "file": "r7_005.jpg"}, {"id": "r7_006", "kind": "sticker", "name": "鼓嘴生气", "note": "鼓起腮帮子、皱眉瞪眼，气鼓鼓地嘟嘴", "file": "r7_006.jpg"}, {"id": "r7_007", "kind": "sticker", "name": "惊讶", "note": "瞪圆眼睛、张开小嘴，一脸惊讶", "file": "r7_007.jpg"}, {"id": "r7_008", "kind": "sticker", "name": "困倦", "note": "半闭着睡眼、歪头打哈欠，困兮兮", "file": "r7_008.jpg"}, {"id": "r7_009", "kind": "sticker", "name": "眨眼", "note": "单眼眨眼、笑得俏皮，元气wink", "file": "r7_009.jpg"}, {"id": "r7_010", "kind": "sticker", "name": "委屈要哭", "note": "眼泪汪汪、瘪嘴皱眉，委屈得快要哭出来", "file": "r7_010.jpg"}, {"id": "r7_011", "kind": "sticker", "name": "心动星星眼", "note": "眼里闪着大星星、脸红灿笑，心动着迷", "file": "r7_011.jpg"}, {"id": "r7_012", "kind": "sticker", "name": "得意坏笑", "note": "半眯眼挑眉、歪头坏笑，一脸得意", "file": "r7_012.jpg"}];
+  var D=[{"file": "r7_001.jpg", "name": "正面"}, {"file": "r7_002.jpg", "name": "正侧面"}, {"file": "r7_003.jpg", "name": "背面"}, {"file": "r7_004.jpg", "name": "开心笑"}, {"file": "r7_005.jpg", "name": "害羞红脸"}, {"file": "r7_006.jpg", "name": "鼓嘴生气"}, {"file": "r7_007.jpg", "name": "惊讶"}, {"file": "r7_008.jpg", "name": "困倦"}, {"file": "r7_009.jpg", "name": "眨眼"}, {"file": "r7_010.jpg", "name": "委屈要哭"}, {"file": "r7_011.jpg", "name": "心动星星眼"}, {"file": "r7_012.jpg", "name": "得意坏笑"}, {"file": "r8_001.jpg", "name": "正面坐姿·翘腿"}, {"file": "r8_002.jpg", "name": "侧坐·翘腿"}, {"file": "r8_003.jpg", "name": "跪坐"}, {"file": "r8_004.jpg", "name": "抱膝坐"}, {"file": "r8_005.jpg", "name": "背手前倾"}, {"file": "r8_006.jpg", "name": "踮脚挥手"}, {"file": "r8_007.jpg", "name": "高脚凳·托腮"}, {"file": "r8_008.jpg", "name": "侧身回眸"}];
   var lb=document.getElementById('lb'), lbImg=document.getElementById('lbImg'), lbCap=document.getElementById('lbCap'), lbCnt=document.getElementById('lbCnt');
   var cur=-1;
-  function show(i){ cur=(i+D.length)%D.length; var x=D[cur]; lbImg.src='assets10/'+x.file; lbCap.textContent=x.name; lbCnt.textContent=(cur+1)+' / '+D.length; }
+  function src(x){ return (x.file.indexOf('r8_')===0 ? 'assets11/' : 'assets10/') + x.file; }
+  function show(i){ cur=(i+D.length)%D.length; var x=D[cur]; lbImg.src=src(x); lbCap.textContent=x.name; lbCnt.textContent=(cur+1)+' / '+D.length; }
   document.querySelectorAll('main img').forEach(function(im){ im.addEventListener('click', function(){ show(parseInt(im.dataset.idx,10)||0); lb.hidden=false; }); });
   document.getElementById('lbPrev').addEventListener('click', function(e){ e.stopPropagation(); show(cur-1); });
   document.getElementById('lbNext').addEventListener('click', function(e){ e.stopPropagation(); show(cur+1); });
